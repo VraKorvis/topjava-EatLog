@@ -38,14 +38,10 @@ public class MealServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         log.debug("redirect to meals");
-//        response.getRequestDispatcher("/meal.jsp").forward(request, response);
-        //response.sendRedirect("meals.jsp");
 
-        List<MealTo> mealTo = MealsUtil.filteredByStreams(meals, LocalTime.of(0, 0), LocalTime.of(23, 59), CALORIES_PER_DAY);
-        request.setAttribute("meals", mealTo);
-        RequestDispatcher dispatcher =
-                request.getRequestDispatcher("/meals.jsp");
-        dispatcher.forward( request, response );
+        List<MealTo> mealsTo = MealsUtil.filteredByStreams(meals, LocalTime.of(0, 0), LocalTime.of(23, 59), CALORIES_PER_DAY);
+        request.setAttribute("mealsTo", mealsTo);
+        request.getRequestDispatcher("/meals.jsp").forward(request, response);
 
     }
 }
