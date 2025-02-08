@@ -29,7 +29,7 @@
     <tbody>
     <jsp:useBean id="mealsTo" scope="request" type="java.util.List"/>
     <c:forEach items="${mealsTo}" var="meal">
-        <tr style="background-color:${meal.excess ? 'red' : 'greenyellow'}">
+        <tr style="background-color:${meal.isExcess() ? 'red' : 'greenyellow'}">
             <td>${meal.getDescription()}</td>
             <td>${meal.getCalories()}</td>
             <td>${fn:replace(meal.getDateTime(), 'T', ' ')}</td>
