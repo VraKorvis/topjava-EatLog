@@ -5,11 +5,11 @@
 <head>
     <style>
         .green {
-            background-color: green;
+            color: green;
         }
 
         .red {
-            background-color: red;
+            color: red;
         }
     </style>
     <title>Users</title>
@@ -29,7 +29,7 @@
     <tbody>
     <jsp:useBean id="mealsTo" scope="request" type="java.util.List"/>
     <c:forEach items="${mealsTo}" var="meal">
-        <tr style="background-color:${meal.isExcess() ? 'red' : 'greenyellow'}">
+        <tr class="${meal.isExcess() ? 'red' : 'green'}">
             <td>${meal.getDescription()}</td>
             <td>${meal.getCalories()}</td>
             <td>${fn:replace(meal.getDateTime(), 'T', ' ')}</td>
