@@ -12,17 +12,17 @@
 <form action="meals" method="post" name="frmAddMeal">
     <p>Date:</p>
     <label>
-        <input type="datetime-local" id="date1" name="dateInput" value="${meal.getDateTime()}">
+        <input type="datetime-local" name="date" id="date" name="dateInput" value="${meal.getDateTime()}">
     </label>
     <p>Description:</p>
     <label>
-        <textarea name="description" rows="3" cols="40"><c:out value='${meal.getDescription()}'/></textarea>
+        <textarea name="description" id="description" rows="3" cols="40"><c:out value='${meal.getDescription()}'/></textarea>
     </label>
     <p>Calories:</p>
     <label>
         <input type="number" name="calories" min="0" step="1" value="${meal.getCalories()}">
     </label>
-    <button type="submit" value="Save">Save</button>
+    <button type="submit" id="btnSave" value="Save">Save</button>
     <button onclick="window.history.back()" type="button">Cancel</button>
 </form>
 
@@ -36,6 +36,35 @@
             dateInput.value = datetimeLocal;
         }
     }
+
+    document.getElementById("btnSave").disabled = true; // Изначально кнопка отключена
+    function validateForm() {
+        // Получаем все поля ввода
+        const inputs = document.querySelectorAll('input');
+        // Проверяем, что все поля заполнены
+        for (let i = 0; i < inputs.length; i++) {
+            if (!inputs[i].value) { // Если поле пустое
+                document.getElementById("btnSave").disabled = true; // отключаем кнопку
+                return; // Возвращаем, кнопка остаётся отключённой
+            }
+        }
+        document.getElementById("btnSave").disabled = false; // Кнопка активируется, если все поля заполнены
+    }
+    // Добавляем обработчики событий к textarea (тк это не поле input)
+    document.querySelector('#description').addEventListener('input', function() {
+        validateForm();
+    });
+    // Добавляем обработчики событий ко всем полям ввода
+    const inputs = document.querySelectorAll('input');
+    for (let i = 0; i < inputs.length; i++) {
+        inputs[i].addEventListener('input', function() { // input - событие ввода
+            validateForm();
+        });
+        inputs[i].addEventListener('keyup', function() { // keyup - событие отпускание клавиши
+            validateForm();
+        });
+    }
+    validateForm();
 </script>
 
 </body>
