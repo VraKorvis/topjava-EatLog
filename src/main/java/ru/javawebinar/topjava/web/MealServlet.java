@@ -49,7 +49,7 @@ public class MealServlet extends HttpServlet {
         }
         else {
             if (action.equalsIgnoreCase("edit")) {
-                log.debug("forward to insert meal");
+                log.debug("forward to edit meal");
                 forward = INSERT_OR_EDIT;
                 int id = Integer.parseInt(request.getParameter("id"));
                 request.setAttribute("meal", daoInMemory.read(id));
@@ -77,7 +77,6 @@ public class MealServlet extends HttpServlet {
         log.debug("redirect to edit meal");
         request.setCharacterEncoding("UTF-8");
         int calories = Integer.parseInt(request.getParameter("calories"));
-        //TODO case when user do not choose date in input
         LocalDateTime ldt = LocalDateTime.parse(request.getParameter("date"), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
         String description = request.getParameter("description");
 
