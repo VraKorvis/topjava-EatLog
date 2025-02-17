@@ -1,46 +1,76 @@
 package ru.javawebinar.topjava.repository.inmemory;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.javawebinar.topjava.model.Meal;
 import ru.javawebinar.topjava.repository.MealRepository;
 import ru.javawebinar.topjava.util.MealsUtil;
+import ru.javawebinar.topjava.web.MealServlet;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 public class InMemoryMealRepository implements MealRepository {
+    private static final Logger log = LoggerFactory.getLogger(MealServlet.class);
     private final Map<Integer, Meal> mealsMap = new ConcurrentHashMap<>();
+    private final Map<Integer, List<Integer>> userMealsMap = new ConcurrentHashMap<>(); //key userId List - meals id list
     private final AtomicInteger counter = new AtomicInteger(0);
 
     {
-        MealsUtil.meals.forEach(this::save);
+        MealsUtil.meals.forEach((Meal meal) -> save(1, meal));
+        MealsUtil.meals2.forEach((Meal meal) -> save(2, meal));
     }
 
     @Override
-    public Meal save(Meal meal) {
+    public Meal save(Integer userId, Meal meal) {
         if (meal.isNew()) {
             meal.setId(counter.incrementAndGet());
             mealsMap.put(meal.getId(), meal);
+            userMealsMap.computeIfAbsent(userId, k -> new ArrayList<>()).add(meal.getId());
+            log.debug("Saved new meal: {}", meal.getId());
             return meal;
         }
-        // handle case: update, but not present in storage
-        return mealsMap.computeIfPresent(meal.getId(), (id, oldMeal) -> meal);
+        else if (isMealOwnedByUser(userId, meal.getId())) {
+            // handle case: update, but not present in storage
+            return mealsMap.computeIfPresent(meal.getId(), (id, oldMeal) -> meal);
+        }
+        return null;
     }
 
     @Override
-    public boolean delete(int id) {
-        return mealsMap.remove(id) != null;
+    public boolean delete(Integer userId, int id) {
+        if (isMealOwnedByUser(userId, id)) {
+            List<Integer> mealsId = userMealsMap.get(id);
+            mealsId.forEach((Integer mealId) -> {
+                if (mealId.equals(id)) {
+                    mealsMap.remove(mealId);
+                }
+            });
+            return mealsMap.remove(id) != null;
+        }
+        return false;
     }
 
     @Override
-    public Meal get(int id) {
-        return mealsMap.get(id);
+    public Meal get(Integer userId, int id) {
+        return isMealOwnedByUser(userId, id) ? mealsMap.get(id) : null;
     }
 
     @Override
-    public Collection<Meal> getAll() {
-        return mealsMap.values();
+    public Collection<Meal> getAll(Integer userId) {
+        return mealsMap.values().stream()
+                .filter(meal -> isMealOwnedByUser(userId, meal.getId()))
+                .collect(Collectors.toList());
+    }
+
+    private boolean isMealOwnedByUser(Integer userId, Integer mealId) {
+        List<Integer> userMeals = userMealsMap.get(userId);
+        return userMeals != null && userMeals.contains(mealId);
     }
 }
 
