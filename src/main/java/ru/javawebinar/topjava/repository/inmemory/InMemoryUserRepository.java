@@ -3,13 +3,11 @@ package ru.javawebinar.topjava.repository.inmemory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import ru.javawebinar.topjava.model.Meal;
 import ru.javawebinar.topjava.model.Role;
 import ru.javawebinar.topjava.model.User;
 import ru.javawebinar.topjava.repository.UserRepository;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,7 +19,7 @@ public class InMemoryUserRepository implements UserRepository {
 
     {
         usersMap.put(1, new User(1, "Pumba", "pumba@jungle.com", "1234", Role.USER, Role.ADMIN));
-        usersMap.put(2, new User(1, "Timon", "timon@jungle.com", "1243", Role.USER));
+        usersMap.put(2, new User(2, "Timon", "timon@jungle.com", "1243", Role.USER));
     }
 
     @Override
