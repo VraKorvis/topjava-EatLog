@@ -1,6 +1,6 @@
+DELETE FROM meals;
 DELETE FROM user_role;
 DELETE FROM users;
-DELETE FROM meals;
 
 ALTER SEQUENCE global_seq RESTART WITH 100000;
 
