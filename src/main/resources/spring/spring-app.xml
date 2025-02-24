@@ -10,6 +10,9 @@
     </bean>
 -->
     <context:component-scan base-package="ru.javawebinar.**.repository.jdbc"/>
+    <context:component-scan base-package="ru.javawebinar.**.repository.inmemory"/>
+    <bean id="jdbcUserRepository" class="ru.javawebinar.topjava.repository.jdbc.JdbcUserRepository" />
+    <bean id="jdbcMealRepository" class="ru.javawebinar.topjava.repository.jdbc.JdbcMealRepository" />
 
     <context:component-scan base-package="ru.javawebinar.**.service"/>
 
