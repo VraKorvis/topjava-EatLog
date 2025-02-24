@@ -74,7 +74,7 @@ public class JdbcMealRepository implements MealRepository {
 
     @Override
     public List<Meal> getBetweenHalfOpen(LocalDateTime startDateTime, LocalDateTime endDateTime, int userId) {
-        String sql = "SELECT * FROM meals WHERE date_time >= :startDateTime AND date_time < :endDateTime AND user_id = :userId";
+        String sql = "SELECT * FROM meals WHERE date_time >= :startDateTime AND date_time < :endDateTime AND user_id = :userId ORDER BY date_time desc ";
         return jdbcTemplate.query(sql, ROW_MAPPER, userId);
     }
 }
