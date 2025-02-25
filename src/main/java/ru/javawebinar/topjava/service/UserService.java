@@ -12,10 +12,10 @@ import static ru.javawebinar.topjava.util.ValidationUtil.checkNotFound;
 @Service
 public class UserService {
 
-    @Qualifier(value = "jdbcUserRepository")
+    @Qualifier("jdbcUserRepository")
     private final UserRepository repository;
 
-    public UserService(UserRepository repository) {
+    public UserService(@Qualifier("jdbcUserRepository") UserRepository repository) {
         this.repository = repository;
     }
 
