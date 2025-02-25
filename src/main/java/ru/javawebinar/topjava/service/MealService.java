@@ -16,10 +16,10 @@ import static ru.javawebinar.topjava.util.ValidationUtil.checkNotFound;
 @Service
 public class MealService {
 
-    @Qualifier(value = "jdbcMealRepository")
+    @Qualifier("jdbcMealRepository")
     private final MealRepository repository;
 
-    public MealService(MealRepository repository) {
+    public MealService(@Qualifier("jdbcMealRepository") MealRepository repository) {
         this.repository = repository;
     }
 
