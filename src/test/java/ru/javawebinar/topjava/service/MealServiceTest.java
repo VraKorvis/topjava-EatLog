@@ -53,7 +53,7 @@ public class MealServiceTest {
     public void delete() {
         service.delete(MealTestData.MEAL_1_ID, MealTestData.USER);
         Assert.assertThrows(NotFoundException.class,
-                () -> assertNull(service.get(MealTestData.MEAL_1_ID, MealTestData.USER)));
+                () -> service.get(MealTestData.MEAL_1_ID, MealTestData.USER));
     }
 
     @Test
@@ -80,7 +80,13 @@ public class MealServiceTest {
     public void update() {
         Meal meal = MealTestData.getUpdated();
         service.update(meal, MealTestData.USER);
-        MealTestData.assertEquals(MealTestData.getUpdated(), service.get(MealTestData.MEAL_1_ID, MealTestData.USER));
+        MealTestData.assertEquals(service.get(MealTestData.MEAL_1_ID, MealTestData.USER), MealTestData.getUpdated());
+    }
+
+    @Test
+    public void updateNotFound() {
+        Meal meal = MealTestData.getUpdated();
+        Assert.assertThrows(NotFoundException.class, () -> service.update(meal, MealTestData.ADMIN));
     }
 
     @Test

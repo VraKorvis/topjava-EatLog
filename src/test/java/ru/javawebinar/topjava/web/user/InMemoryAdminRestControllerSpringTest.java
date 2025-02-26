@@ -16,10 +16,11 @@ import ru.javawebinar.topjava.util.exception.NotFoundException;
 import static ru.javawebinar.topjava.UserTestData.NOT_FOUND;
 import static ru.javawebinar.topjava.UserTestData.USER_ID;
 
-@ActiveProfiles("test")
-@ContextConfiguration("classpath:spring/spring-app.xml")
+@ContextConfiguration({
+        "classpath:spring/spring-app-tests.xml",
+        "classpath:spring/spring-db.xml"
+})
 @RunWith(SpringRunner.class)
-@Ignore
 public class InMemoryAdminRestControllerSpringTest {
 
     @Autowired
@@ -27,7 +28,7 @@ public class InMemoryAdminRestControllerSpringTest {
     private AdminRestController controller;
 
     @Autowired
-    @Qualifier(value = "inmemoryUserRepository")
+    @Qualifier("inmemoryUserRepository")
     private InMemoryUserRepository repository;
 
     @Before

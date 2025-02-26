@@ -40,11 +40,11 @@ public class MealTestData {
     }
 
     public static void assertEquals(Meal actual, Meal expected) {
-        assertThat(actual).usingRecursiveAssertion().isEqualTo(expected);
+        assertThat(actual).usingRecursiveComparison().ignoringFields("id").isEqualTo(expected);
     }
 
     public static void assertEquals(Iterable<Meal> actual, Meal... expected) {
-        assertThat(actual).usingRecursiveAssertion().isEqualTo(Arrays.asList(expected));
+        assertThat(actual).usingRecursiveComparison().ignoringFields("id").isEqualTo(Arrays.asList(expected));
     }
 
 }

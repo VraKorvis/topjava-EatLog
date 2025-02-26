@@ -1,6 +1,7 @@
 package ru.javawebinar.topjava.repository.inmemory;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.slf4j.bridge.SLF4JBridgeHandler;
@@ -14,7 +15,7 @@ import ru.javawebinar.topjava.model.Meal;
 import java.util.List;
 
 @ContextConfiguration({
-        "classpath:spring/spring-app.xml",
+        "classpath:spring/spring-app-tests.xml",
         "classpath:spring/spring-db.xml"
 })
 @RunWith(SpringRunner.class)
@@ -27,8 +28,13 @@ public class InMemoryMealRepositoryTest {
     }
 
     @Autowired
-    @Qualifier("inMemoryMealRepository")
+    @Qualifier("inmemoryMealRepository")
     private InMemoryMealRepository repository;
+
+    @Before
+    public void setup() {
+        repository.init();
+    }
 
     @Test
     public void save() {
@@ -48,7 +54,7 @@ public class InMemoryMealRepositoryTest {
 
     @Test
     public void get() {
-        MealTestData.assertEquals(MealTestData.meal1, repository.get(100003, MealTestData.USER));
+        MealTestData.assertEquals(repository.get(100008, MealTestData.ADMIN), MealTestData.ADMIN_MEAL_1);
     }
 
     @Test

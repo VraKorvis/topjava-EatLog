@@ -1,14 +1,11 @@
 package ru.javawebinar.topjava.web.user;
 
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import ru.javawebinar.topjava.model.User;
 
 import java.util.List;
 
 @Controller
-@Component("adminRestController")
 public class AdminRestController extends AbstractUserController {
 
     @Override
