@@ -13,6 +13,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 import ru.javawebinar.topjava.MealTestData;
 import ru.javawebinar.topjava.UserTestData;
 import ru.javawebinar.topjava.model.Meal;
+import ru.javawebinar.topjava.util.ConfigConst;
 import ru.javawebinar.topjava.util.exception.NotFoundException;
 
 import java.time.LocalDate;
@@ -22,11 +23,11 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 @ContextConfiguration({
-        "classpath:spring/spring-app.xml",
-        "classpath:spring/spring-db.xml"
+        ConfigConst.SPRING_APP_CONFIG,
+        ConfigConst.SPRING_DB_CONFIG
 })
 @RunWith(SpringRunner.class)
-@Sql(scripts = "classpath:db/populateDB.sql", config = @SqlConfig(encoding = "UTF-8"))
+@Sql(scripts = ConfigConst.POPULATE_DB, config = @SqlConfig(encoding = "UTF-8"))
 public class MealServiceTest {
 
     static {

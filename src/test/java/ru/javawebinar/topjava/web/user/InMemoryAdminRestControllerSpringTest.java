@@ -11,14 +11,15 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 import ru.javawebinar.topjava.repository.inmemory.InMemoryUserRepository;
+import ru.javawebinar.topjava.util.ConfigConst;
 import ru.javawebinar.topjava.util.exception.NotFoundException;
 
 import static ru.javawebinar.topjava.UserTestData.NOT_FOUND;
 import static ru.javawebinar.topjava.UserTestData.USER_ID;
 
 @ContextConfiguration({
-        "classpath:spring/spring-app-tests.xml",
-        "classpath:spring/spring-db.xml"
+        ConfigConst.SPRING_APP_TESTS_CONFIG,
+        ConfigConst.SPRING_DB_CONFIG
 })
 @RunWith(SpringRunner.class)
 public class InMemoryAdminRestControllerSpringTest {

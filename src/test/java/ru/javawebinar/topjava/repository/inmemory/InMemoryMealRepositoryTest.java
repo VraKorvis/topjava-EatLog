@@ -11,12 +11,13 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 import ru.javawebinar.topjava.MealTestData;
 import ru.javawebinar.topjava.model.Meal;
+import ru.javawebinar.topjava.util.ConfigConst;
 
 import java.util.List;
 
 @ContextConfiguration({
-        "classpath:spring/spring-app-tests.xml",
-        "classpath:spring/spring-db.xml"
+        ConfigConst.SPRING_APP_TESTS_CONFIG,
+        ConfigConst.SPRING_DB_CONFIG
 })
 @RunWith(SpringRunner.class)
 public class InMemoryMealRepositoryTest {
