@@ -79,7 +79,6 @@ public class JpaMealRepository implements MealRepository {
         catch (NoResultException e){
             return null;
         }
-
     }
 
     @Override
