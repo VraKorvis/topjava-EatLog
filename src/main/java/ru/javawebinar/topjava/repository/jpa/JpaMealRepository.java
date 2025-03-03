@@ -49,7 +49,10 @@ public class JpaMealRepository implements MealRepository {
             //TODO test efficiency measure code execution
 //            Meal existingMeal = em.find(Meal.class, meal.getId());
 //            if (existingMeal != null && existingMeal.getUser().id() == userId) {
-//               return em.merge(meal);
+//                existingMeal.setDescription(meal.getDescription());
+//                existingMeal.setCalories(meal.getCalories());
+//                existingMeal.setDateTime(meal.getDateTime());
+//                return em.merge(existingMeal);
 //            }
 //            return null;
         }
