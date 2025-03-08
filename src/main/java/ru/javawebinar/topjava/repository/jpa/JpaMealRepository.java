@@ -31,22 +31,24 @@ public class JpaMealRepository implements MealRepository {
     @Override
     @Transactional
     public Meal save(Meal meal, int userId) {
+        User ref = em.getReference(User.class, userId);
+        meal.setUser(ref);
         if (meal.isNew()){
-            User ref = em.getReference(User.class, userId);
-            meal.setUser(ref);
             em.persist(meal);
         }
         else {
-            int affected = em.createNamedQuery(Meal.UPDATE)
-                    .setParameter( 1, meal.getDescription())
-                    .setParameter( 2, meal.getCalories())
-                    .setParameter( 3, meal.getDateTime())
-                    .setParameter( 4, meal.id())
-                    .setParameter( 5, userId).executeUpdate();
-            if (affected == 0){
-                return null;
-            }
+           // variant 1
+//            int affected = em.createNamedQuery(Meal.UPDATE)
+//                    .setParameter( 1, meal.getDescription())
+//                    .setParameter( 2, meal.getCalories())
+//                    .setParameter( 3, meal.getDateTime())
+//                    .setParameter( 4, meal.id())
+//                    .setParameter( 5, userId).executeUpdate();
+//            if (affected == 0){
+//                return null;
+//            }
             //TODO test efficiency measure code execution
+            //variant 2
 //            Meal existingMeal = em.find(Meal.class, meal.getId());
 //            if (existingMeal != null && existingMeal.getUser().id() == userId) {
 //                existingMeal.setDescription(meal.getDescription());
@@ -55,6 +57,12 @@ public class JpaMealRepository implements MealRepository {
 //                return em.merge(existingMeal);
 //            }
 //            return null;
+
+            //variant 3
+            if (get(meal.getId(), userId) == null) {
+                return null;
+            }
+            em.merge(meal);
         }
         return meal;
     }
