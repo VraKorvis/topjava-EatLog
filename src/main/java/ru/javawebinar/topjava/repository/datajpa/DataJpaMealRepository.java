@@ -21,7 +21,7 @@ public class DataJpaMealRepository implements MealRepository {
 
     @Override
     public Meal save(Meal meal, int userId) {
-        User user = crudUserRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        User user = crudUserRepository.getReferenceById(userId);
         meal.setUser(user);
         if (meal.isNew()){
             crudMealRepository.save(meal);
