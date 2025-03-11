@@ -17,6 +17,7 @@ public class JdbcHSQLDBMealRepository extends JdbcMealRepository {
         super(jdbcTemplate, namedParameterJdbcTemplate);
     }
 
+    //TODO HSQLDP do not work with Java*Time API
     @Override
     protected Timestamp getFormattedDateTime(LocalDateTime localDateTime) {
         return Timestamp.valueOf(localDateTime);
