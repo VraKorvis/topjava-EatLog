@@ -30,7 +30,7 @@ public class MealServlet extends HttpServlet {
         springContext = new ClassPathXmlApplicationContext();
         springContext.setConfigLocations("spring/spring-app.xml", "spring/spring-db.xml");
         //TODO set profile here (or VM options in tomcat)
-//        springContext.getEnvironment().setActiveProfiles(Profiles.JPA, Profiles.POSTGRES_DB);
+//        springContext.getEnvironment().setActiveProfiles(Profiles.DATAJPA, Profiles.POSTGRES_DB);
         springContext.refresh();
         mealController = springContext.getBean(MealRestController.class);
     }
