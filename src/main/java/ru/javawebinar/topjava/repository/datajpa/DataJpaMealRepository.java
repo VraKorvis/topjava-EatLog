@@ -41,7 +41,7 @@ public class DataJpaMealRepository implements MealRepository {
     }
 
     public List<Meal> findMealsByUserId(int userId) {
-        return crudMealRepository.findMealsByUserId(userId);
+        return crudMealRepository.findMealsWithUser(userId);
     }
 
     @Override
