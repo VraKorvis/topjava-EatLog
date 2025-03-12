@@ -6,6 +6,7 @@ import org.junit.runner.Description;
 import org.junit.runner.RunWith;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.CacheManager;
 import org.springframework.dao.DataAccessException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
@@ -51,6 +52,16 @@ public abstract class MealServiceTest {
 
     @Autowired
     protected MealService service;
+
+    @Autowired
+    private CacheManager cacheManager;
+
+    @Before
+    public void setup() {
+        cacheManager.getCache("users").clear();
+        cacheManager.getCache("meals").clear();
+        cacheManager.getCache("mealsWithUser").clear();
+    }
 
     @AfterClass
     public static void printResult() {

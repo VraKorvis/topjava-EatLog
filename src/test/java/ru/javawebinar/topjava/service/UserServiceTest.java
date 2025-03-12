@@ -40,6 +40,8 @@ public abstract class UserServiceTest {
     @Before
     public void setup() {
         cacheManager.getCache("users").clear();
+        cacheManager.getCache("meals").clear();
+        cacheManager.getCache("mealsWithUser").clear();
     }
 
     @Test
