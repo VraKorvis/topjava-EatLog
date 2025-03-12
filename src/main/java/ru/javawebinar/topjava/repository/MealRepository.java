@@ -15,9 +15,17 @@ public interface MealRepository {
     // null if meal does not belong to userId
     Meal get(int id, int userId);
 
+    default List<Meal> getAllWithUser(int userId){
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
     // ORDERED dateTime desc
     List<Meal> getAll(int userId);
 
     // ORDERED dateTime desc
     List<Meal> getBetweenHalfOpen(LocalDateTime startDateTime, LocalDateTime endDateTime, int userId);
+
+    default List<Meal> findMealsByUserId(int userId){
+        return getAll(userId);
+    }
 }

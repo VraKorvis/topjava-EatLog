@@ -40,9 +40,18 @@ public class DataJpaMealRepository implements MealRepository {
         return meal != null && meal.getUser().getId() == userId ? meal : null;
     }
 
+    public List<Meal> findMealsByUserId(int userId) {
+        return crudMealRepository.findMealsByUserId(userId);
+    }
+
     @Override
     public List<Meal> getAll(int userId) {
         return crudMealRepository.getAll(userId);
+    }
+
+    @Override
+    public List<Meal> getAllWithUser(int userId) {
+        return crudMealRepository.getAllWithUser(userId);
     }
 
     @Override

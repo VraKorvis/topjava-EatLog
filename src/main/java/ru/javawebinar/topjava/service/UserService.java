@@ -35,6 +35,14 @@ public class UserService {
         return checkNotFound(repository.get(id), id);
     }
 
+    public User getWithMeals(int id) {
+        return checkNotFound(repository.getWithMeals(id), id);
+    }
+
+    public List<User> getAllWithMeals() {
+        return repository.getAllWithMeals();
+    }
+
     public User getByEmail(String email) {
         Assert.notNull(email, "email must not be null");
         return checkNotFound(repository.getByEmail(email), "email=" + email);
