@@ -24,7 +24,7 @@ public class DataJpaMealRepository implements MealRepository {
         User user = crudUserRepository.getReferenceById(userId);
         meal.setUser(user);
         if (meal.isNew()){
-            crudMealRepository.save(meal);
+            return crudMealRepository.save(meal);
         }
         return get(meal.id(), userId) == null ? null : crudMealRepository.save(meal);
     }
@@ -34,6 +34,7 @@ public class DataJpaMealRepository implements MealRepository {
         return crudMealRepository.delete(id, userId) != 0;
     }
 
+    @SuppressWarnings("DataFlowIssue")
     @Override
     public Meal get(int id, int userId) {
         Meal meal = crudMealRepository.findById(id).orElse(null);
