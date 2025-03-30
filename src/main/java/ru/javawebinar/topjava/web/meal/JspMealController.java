@@ -54,14 +54,14 @@ public class JspMealController extends AbstractMealController {
         return redirect_meals;
     }
 
-    @GetMapping("meals/edit/{id}")
+    @GetMapping("/meals/edit/{id}")
     public String updateMeal(@PathVariable("id") int id, Model model) {
         log.info("get filter updateMeal:");
         model.addAttribute("meal", get(id));
         return "mealForm";
     }
 
-    @GetMapping("meals/create")
+    @GetMapping("/meals/create")
     public String createMeal(Model model) {
         log.info("get filter createMeal:");
         final Meal newMeal = new Meal(LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES), "", 1000);
@@ -80,7 +80,7 @@ public class JspMealController extends AbstractMealController {
         return "meals";
     }
 
-    @GetMapping("meals/all")
+    @GetMapping("/meals/all")
     protected String getMeals(Model model) {
         log.info("get meals:");
         model.addAttribute("meals", getAll());
