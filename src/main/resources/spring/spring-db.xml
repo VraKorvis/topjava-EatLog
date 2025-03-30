@@ -13,6 +13,7 @@
        http://www.springframework.org/schema/data/jpa http://www.springframework.org/schema/data/jpa/spring-jpa.xsd
        http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee.xsd">
 
+<!--    database.init= set true for hsqldb in mem-->
     <jdbc:initialize-database data-source="dataSource" enabled="${database.init}">
         <jdbc:script location="${jdbc.initLocation}"/>
         <jdbc:script encoding="utf-8" location="classpath:db/populateDB.sql"/>
@@ -52,9 +53,18 @@
               p:password="${database.password}"/>
     </beans>
 
-    <beans profile="tomcat">
-        <jee:jndi-lookup id="dataSource" jndi-name="java:comp/env/jdbc/topjava"/>
+<!--    <beans profile="tomcat">-->
+<!--        <jee:jndi-lookup id="dataSource" jndi-name="java:comp/env/jdbc/topjava"/>-->
+<!--        <context:property-placeholder location="classpath:db/tomcat.properties" system-properties-mode="OVERRIDE"/>-->
+<!--    </beans>-->
+    <beans profile="tomcat_postgres">
+        <jee:jndi-lookup id="dataSource" jndi-name="java:comp/env/jdbc/topjava_postgres"/>
         <context:property-placeholder location="classpath:db/tomcat.properties" system-properties-mode="OVERRIDE"/>
+    </beans>
+
+    <beans profile="tomcat_hsqldb">
+        <jee:jndi-lookup id="dataSource" jndi-name="java:comp/env/jdbc/topjava_hsqldb"/>
+        <context:property-placeholder location="classpath:db/tomcat_hsqldb.properties" system-properties-mode="OVERRIDE"/>
     </beans>
 
     <beans profile="jdbc">
