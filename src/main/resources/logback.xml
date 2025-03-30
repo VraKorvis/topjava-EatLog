@@ -20,13 +20,13 @@
         </encoder>
     </appender>
 
-    <logger name="ru.javawebinar.topjava" level="debug"/>
-    <logger name="org.springframework.web.servlet" level="debug"/>
+    <logger name="ru.javawebinar.topjava" level="info"/>
+    <logger name="org.springframework.web.servlet" level="info"/>
 
-        <logger name="org.postgresql" level="debug"/>
-        <logger name="org.hsqldb" level="debug"/>
-    <logger name="org.springframework.jdbc" level="info"/>
-    <logger name="org.springframework.jdbc.core.JdbcTemplate" level="DEBUG"/>
+<!--        <logger name="org.postgresql" level="info"/>-->
+<!--        <logger name="org.hsqldb" level="info"/>-->
+<!--    <logger name="org.springframework.jdbc" level="info"/>-->
+<!--    <logger name="org.springframework.jdbc.core.JdbcTemplate" level="info"/>-->
 
     <root level="info">
         <appender-ref ref="file"/>

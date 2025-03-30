@@ -74,9 +74,7 @@ public class JdbcUserRepository implements UserRepository {
                 return null;
             }
 
-            String deleteRolesSql = "DELETE FROM user_role WHERE user_id = :userId";
-            jdbcTemplate.update(deleteRolesSql, new MapSqlParameterSource()
-                    .addValue("userId", user.getId()));
+            jdbcTemplate.update("DELETE FROM user_role WHERE user_id = ?", user.getId());
 
             String insertRolesSql = "INSERT INTO user_role (user_id, role) VALUES (:userId, :role)";
             List<Object[]> batchArgs = new ArrayList<>();
