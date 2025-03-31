@@ -9,12 +9,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 import org.springframework.test.context.junit4.SpringRunner;
 import ru.javawebinar.topjava.ActiveDbProfileResolver;
 import ru.javawebinar.topjava.TimingRules;
 
+import javax.validation.constraints.NotNull;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertThrows;
@@ -22,7 +25,8 @@ import static ru.javawebinar.topjava.util.ValidationUtil.getRootCause;
 
 @ContextConfiguration({
         "classpath:spring/spring-app.xml",
-        "classpath:spring/spring-db.xml"
+        "classpath:spring/spring-db.xml",
+        "classpath:spring/spring-cache-test.xml"
 })
 @RunWith(SpringRunner.class)
 @Sql(scripts = "classpath:db/populateDB.sql", config = @SqlConfig(encoding = "UTF-8"))
@@ -51,5 +55,10 @@ public abstract class AbstractServiceTest {
 
     protected boolean isActiveProfile(String profile) {
         return Arrays.asList(env.getActiveProfiles()).contains(profile);
+    }
+
+    @DynamicPropertySource
+    protected static void hibernateProperties(@NotNull DynamicPropertyRegistry registry) {
+        registry.add("hibernate.cache.use_second_level_cache", () -> "false");
     }
 }

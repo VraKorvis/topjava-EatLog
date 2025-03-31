@@ -28,7 +28,9 @@ public abstract class AbstractUserServiceTest extends AbstractServiceTest {
 
     @Before
     public void setup() {
-        cacheManager.getCache("users").clear();
+        for (String name : cacheManager.getCacheNames()){
+            cacheManager.getCache(name).clear();
+        }
     }
 
     @Test
