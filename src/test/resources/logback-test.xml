@@ -25,8 +25,7 @@
 <!--    <logger name="org.postgresql" level="info"/>-->
 <!--    <logger name="org.hsqldb" level="info"/>-->
 
-    <logger name="org.springframework.jdbc" level="info"/>
-<!--    <logger name="org.springframework.jdbc.core.JdbcTemplate" level="info"/>-->
+<!--    <logger name="org.springframework.jdbc" level="info"/>-->
     <logger name="ru.javawebinar.topjava" level="info"/>
 
     <root level="info">

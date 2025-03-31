@@ -3,35 +3,32 @@ package ru.javawebinar.topjava.repository.jdbc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.springframework.util.StringUtils;
 import ru.javawebinar.topjava.model.Role;
 import ru.javawebinar.topjava.model.User;
 import ru.javawebinar.topjava.repository.UserRepository;
-import ru.javawebinar.topjava.web.meal.JspMealController;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import javax.sql.DataSource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static java.util.Arrays.stream;
+import static ru.javawebinar.topjava.util.ValidationUtil.validate;
 
 @Repository
 @Transactional(readOnly = true)
 public class JdbcUserRepository implements UserRepository {
-
     private static final Logger log = LoggerFactory.getLogger(JdbcUserRepository.class);
 
     private static final BeanPropertyRowMapper<User> ROW_MAPPER = BeanPropertyRowMapper.newInstance(User.class);
@@ -42,48 +39,68 @@ public class JdbcUserRepository implements UserRepository {
 
     private final SimpleJdbcInsert insertUser;
 
+    private final DataSourceTransactionManager transactionManager;
+    private final DataSource dataSource;
+
     @Autowired
-    public JdbcUserRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
+    public JdbcUserRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate, DataSource dataSource) {
         this.insertUser = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("users")
                 .usingGeneratedKeyColumns("id");
 
         this.jdbcTemplate = jdbcTemplate;
         this.namedParameterJdbcTemplate = namedParameterJdbcTemplate;
+
+        this.dataSource = dataSource;
+        transactionManager = new DataSourceTransactionManager(dataSource);
     }
 
     @Override
     public User save(User user) {
+        DefaultTransactionDefinition def = new DefaultTransactionDefinition();
+        TransactionStatus status = transactionManager.getTransaction(def);
         BeanPropertySqlParameterSource parameterSource = new BeanPropertySqlParameterSource(user);
-        if (user.isNew()) {
-            Number newKey = insertUser.executeAndReturnKey(parameterSource);
-            user.setId(newKey.intValue());
-            List<Object[]> batchArgs = new ArrayList<>();
-            for (Role role : user.getRoles()) {
-                batchArgs.add(new Object[]{user.getId(), role.name()});
-            }
-            if (!batchArgs.isEmpty()) {
-                jdbcTemplate.batchUpdate(
-                        "INSERT INTO user_role (user_id, role) VALUES (?, ?)",
-                        batchArgs
-                );
-            }
-        } else {
-            int results = namedParameterJdbcTemplate.update("UPDATE users SET name=:name, email=:email, password=:password, registered=:registered, enabled=:enabled, calories_per_day=:caloriesPerDay WHERE id=:id", parameterSource);
-            if (results == 0) {
-                return null;
-            }
 
-            jdbcTemplate.update("DELETE FROM user_role WHERE user_id = ?", user.getId());
+        try {
+            if (user.isNew()) {
+                Number newKey = insertUser.executeAndReturnKey(parameterSource);
+                user.setId(newKey.intValue());
+                List<Object[]> batchArgs = new ArrayList<>();
+                for (Role role : user.getRoles()) {
+                    batchArgs.add(new Object[]{user.getId(), role.name()});
+                }
+                if (!batchArgs.isEmpty()) {
+                    jdbcTemplate.batchUpdate(
+                            "INSERT INTO user_role (user_id, role) VALUES (?, ?)",
+                            batchArgs
+                    );
+                }
+                validate(user);
+                transactionManager.commit(status);
+            } else {
+                int results = namedParameterJdbcTemplate.update("UPDATE users SET name=:name, email=:email, password=:password, registered=:registered, enabled=:enabled, calories_per_day=:caloriesPerDay WHERE id=:id", parameterSource);
+                if (results == 0) {
+                    return null;
+                }
 
-            String insertRolesSql = "INSERT INTO user_role (user_id, role) VALUES (:userId, :role)";
-            List<Object[]> batchArgs = new ArrayList<>();
-            for (Role role : user.getRoles()) {
-                batchArgs.add(new Object[]{user.getId(), role.name()});
+                jdbcTemplate.update("DELETE FROM user_role WHERE user_id = ?", user.getId());
+
+                String insertRolesSql = "INSERT INTO user_role (user_id, role) VALUES (?, ?)";
+                List<Object[]> batchArgs = new ArrayList<>();
+                for (Role role : user.getRoles()) {
+                    batchArgs.add(new Object[]{user.getId(), role.name()});
+                }
+                jdbcTemplate.batchUpdate(insertRolesSql, batchArgs);
+                validate(user);
+                transactionManager.commit(status);
+                return user;
             }
-            jdbcTemplate.batchUpdate(insertRolesSql, batchArgs);
-            return user;
+        } catch (Exception e) {
+            log.info("TransactionStatus: {}", status);
+            transactionManager.rollback(status);
+            throw e;
         }
+
         return user;
     }
 
@@ -163,4 +180,7 @@ public class JdbcUserRepository implements UserRepository {
                 }
         );
     }
+
+
+
 }

@@ -1,8 +1,7 @@
 package ru.javawebinar.topjava.repository.jdbc;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,12 +21,14 @@ import javax.sql.DataSource;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static ru.javawebinar.topjava.util.ValidationUtil.validate;
+
 @Repository
 @Transactional(readOnly = true)
 public class JdbcMealRepository implements MealRepository {
+    private static final Logger log = LoggerFactory.getLogger(JdbcMealRepository.class);
 
     private static final RowMapper<Meal> ROW_MAPPER = BeanPropertyRowMapper.newInstance(Meal.class);
-    private static final Log log = LogFactory.getLog(JdbcMealRepository.class);
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -67,19 +68,21 @@ public class JdbcMealRepository implements MealRepository {
             if (meal.isNew()) {
                 Number newId = insertMeal.executeAndReturnKey(map);
                 meal.setId(newId.intValue());
+                validate(meal);
+                transactionManager.commit(status);
             } else {
                 if (namedParameterJdbcTemplate.update("" +
                         "UPDATE meal " +
                         "   SET description=:description, calories=:calories, date_time=:date_time " +
                         " WHERE id=:id AND user_id=:user_id", map) == 0) {
+                    validate(meal);
+                    transactionManager.commit(status);
                     return null;
                 }
             }
-
-            transactionManager.commit(status);
             return meal;
         } catch (Exception e) {
-            log.info("TransactionStatus: {}" + status);
+            log.info("TransactionStatus: {}", status);
             transactionManager.rollback(status);
             throw e;
         }
@@ -89,15 +92,12 @@ public class JdbcMealRepository implements MealRepository {
     public boolean delete(int id, int userId) {
         DefaultTransactionDefinition def = new DefaultTransactionDefinition();
         TransactionStatus status = transactionManager.getTransaction(def);
-
         try {
             boolean result = jdbcTemplate.update("DELETE FROM meal WHERE id=? AND user_id=?", id, userId) != 0;
-
             transactionManager.commit(status);
             return result;
         } catch (Exception e) {
-            log.info("TransactionStatus: {}" + status);
-
+            log.info("TransactionStatus: {}", status);
             transactionManager.rollback(status);
             throw e;
         }
