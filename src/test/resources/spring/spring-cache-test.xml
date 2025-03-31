@@ -11,8 +11,10 @@
 
     <bean id="cacheManager" class="org.springframework.cache.support.NoOpCacheManager"/>
 
-    <!--    <bean class="org.springframework.beans.factory.config.PropertyOverrideConfigurer">-->
-<!--        <property name="location" value="classpath:spring/test-props.cfg" />-->
+    <context:property-override location="classpath:spring/override.properties"/>
+
+<!--    <bean class="org.springframework.beans.factory.config.PropertyOverrideConfigurer">-->
+<!--        <property name="location" value="classpath:spring/override.properties"/>-->
 <!--    </bean>-->
 
 
