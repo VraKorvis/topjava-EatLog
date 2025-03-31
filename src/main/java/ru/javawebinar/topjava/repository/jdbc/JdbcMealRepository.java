@@ -29,78 +29,49 @@ public class JdbcMealRepository implements MealRepository {
     private static final Logger log = LoggerFactory.getLogger(JdbcMealRepository.class);
 
     private static final RowMapper<Meal> ROW_MAPPER = BeanPropertyRowMapper.newInstance(Meal.class);
-
     private final JdbcTemplate jdbcTemplate;
-
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
-
     private final SimpleJdbcInsert insertMeal;
 
-    private final DataSourceTransactionManager transactionManager;
-    private final DataSource dataSource;
-
-    public JdbcMealRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate, DataSource dataSource) {
+    public JdbcMealRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
         this.insertMeal = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("meal")
                 .usingGeneratedKeyColumns("id");
 
         this.jdbcTemplate = jdbcTemplate;
         this.namedParameterJdbcTemplate = namedParameterJdbcTemplate;
-
-        this.dataSource = dataSource;
-        transactionManager = new DataSourceTransactionManager(dataSource);
-
     }
 
     @Override
     public Meal save(Meal meal, int userId) {
-        DefaultTransactionDefinition def = new DefaultTransactionDefinition();
-        TransactionStatus status = transactionManager.getTransaction(def);
 
-        try {
-            MapSqlParameterSource map = new MapSqlParameterSource()
-                    .addValue("id", meal.getId())
-                    .addValue("description", meal.getDescription())
-                    .addValue("calories", meal.getCalories())
-                    .addValue("date_time", meal.getDateTime())
-                    .addValue("user_id", userId);
+        MapSqlParameterSource map = new MapSqlParameterSource()
+                .addValue("id", meal.getId())
+                .addValue("description", meal.getDescription())
+                .addValue("calories", meal.getCalories())
+                .addValue("date_time", meal.getDateTime())
+                .addValue("user_id", userId);
 
-            if (meal.isNew()) {
-                Number newId = insertMeal.executeAndReturnKey(map);
-                meal.setId(newId.intValue());
+        if (meal.isNew()) {
+            Number newId = insertMeal.executeAndReturnKey(map);
+            meal.setId(newId.intValue());
+            validate(meal);
+        } else {
+            if (namedParameterJdbcTemplate.update("" +
+                    "UPDATE meal " +
+                    "   SET description=:description, calories=:calories, date_time=:date_time " +
+                    " WHERE id=:id AND user_id=:user_id", map) == 0) {
                 validate(meal);
-                transactionManager.commit(status);
-            } else {
-                if (namedParameterJdbcTemplate.update("" +
-                        "UPDATE meal " +
-                        "   SET description=:description, calories=:calories, date_time=:date_time " +
-                        " WHERE id=:id AND user_id=:user_id", map) == 0) {
-                    validate(meal);
-                    transactionManager.commit(status);
-                    return null;
-                }
+                return null;
             }
-            return meal;
-        } catch (Exception e) {
-            log.info("TransactionStatus: {}", status);
-            transactionManager.rollback(status);
-            throw e;
         }
+        return meal;
+
     }
 
     @Override
     public boolean delete(int id, int userId) {
-        DefaultTransactionDefinition def = new DefaultTransactionDefinition();
-        TransactionStatus status = transactionManager.getTransaction(def);
-        try {
-            boolean result = jdbcTemplate.update("DELETE FROM meal WHERE id=? AND user_id=?", id, userId) != 0;
-            transactionManager.commit(status);
-            return result;
-        } catch (Exception e) {
-            log.info("TransactionStatus: {}", status);
-            transactionManager.rollback(status);
-            throw e;
-        }
+        return jdbcTemplate.update("DELETE FROM meal WHERE id=? AND user_id=?", id, userId) != 0;
     }
 
     @Override

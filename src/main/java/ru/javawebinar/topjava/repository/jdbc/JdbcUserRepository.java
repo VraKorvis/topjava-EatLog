@@ -32,15 +32,9 @@ public class JdbcUserRepository implements UserRepository {
     private static final Logger log = LoggerFactory.getLogger(JdbcUserRepository.class);
 
     private static final BeanPropertyRowMapper<User> ROW_MAPPER = BeanPropertyRowMapper.newInstance(User.class);
-
     private final JdbcTemplate jdbcTemplate;
-
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
-
     private final SimpleJdbcInsert insertUser;
-
-    private final DataSourceTransactionManager transactionManager;
-    private final DataSource dataSource;
 
     @Autowired
     public JdbcUserRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate, DataSource dataSource) {
@@ -50,61 +44,46 @@ public class JdbcUserRepository implements UserRepository {
 
         this.jdbcTemplate = jdbcTemplate;
         this.namedParameterJdbcTemplate = namedParameterJdbcTemplate;
-
-        this.dataSource = dataSource;
-        transactionManager = new DataSourceTransactionManager(dataSource);
     }
 
     @Override
+    @Transactional
     public User save(User user) {
-        DefaultTransactionDefinition def = new DefaultTransactionDefinition();
-        TransactionStatus status = transactionManager.getTransaction(def);
         BeanPropertySqlParameterSource parameterSource = new BeanPropertySqlParameterSource(user);
-
-        try {
-            if (user.isNew()) {
-                Number newKey = insertUser.executeAndReturnKey(parameterSource);
-                user.setId(newKey.intValue());
-                List<Object[]> batchArgs = new ArrayList<>();
-                for (Role role : user.getRoles()) {
-                    batchArgs.add(new Object[]{user.getId(), role.name()});
-                }
-                if (!batchArgs.isEmpty()) {
-                    jdbcTemplate.batchUpdate(
-                            "INSERT INTO user_role (user_id, role) VALUES (?, ?)",
-                            batchArgs
-                    );
-                }
-                validate(user);
-                transactionManager.commit(status);
-            } else {
-                int results = namedParameterJdbcTemplate.update("UPDATE users SET name=:name, email=:email, password=:password, registered=:registered, enabled=:enabled, calories_per_day=:caloriesPerDay WHERE id=:id", parameterSource);
-                if (results == 0) {
-                    return null;
-                }
-
-                jdbcTemplate.update("DELETE FROM user_role WHERE user_id = ?", user.getId());
-
-                String insertRolesSql = "INSERT INTO user_role (user_id, role) VALUES (?, ?)";
-                List<Object[]> batchArgs = new ArrayList<>();
-                for (Role role : user.getRoles()) {
-                    batchArgs.add(new Object[]{user.getId(), role.name()});
-                }
-                jdbcTemplate.batchUpdate(insertRolesSql, batchArgs);
-                validate(user);
-                transactionManager.commit(status);
-                return user;
+        if (user.isNew()) {
+            Number newKey = insertUser.executeAndReturnKey(parameterSource);
+            user.setId(newKey.intValue());
+            List<Object[]> batchArgs = new ArrayList<>();
+            for (Role role : user.getRoles()) {
+                batchArgs.add(new Object[]{user.getId(), role.name()});
             }
-        } catch (Exception e) {
-            log.info("TransactionStatus: {}", status);
-            transactionManager.rollback(status);
-            throw e;
+            if (!batchArgs.isEmpty()) {
+                jdbcTemplate.batchUpdate(
+                        "INSERT INTO user_role (user_id, role) VALUES (?, ?)",
+                        batchArgs
+                );
+            }
+            validate(user);
+        } else {
+            int results = namedParameterJdbcTemplate.update("UPDATE users SET name=:name, email=:email, password=:password, registered=:registered, enabled=:enabled, calories_per_day=:caloriesPerDay WHERE id=:id", parameterSource);
+            if (results == 0) {
+                return null;
+            }
+            jdbcTemplate.update("DELETE FROM user_role WHERE user_id = ?", user.getId());
+            String insertRolesSql = "INSERT INTO user_role (user_id, role) VALUES (?, ?)";
+            List<Object[]> batchArgs = new ArrayList<>();
+            for (Role role : user.getRoles()) {
+                batchArgs.add(new Object[]{user.getId(), role.name()});
+            }
+            jdbcTemplate.batchUpdate(insertRolesSql, batchArgs);
+            validate(user);
+            return user;
         }
-
         return user;
     }
 
     @Override
+    @Transactional
     public boolean delete(int id) {
         return jdbcTemplate.update("DELETE FROM users WHERE id=?", id) != 0;
     }
@@ -148,7 +127,7 @@ public class JdbcUserRepository implements UserRepository {
     public List<User> getAll() {
         return jdbcTemplate.query(
                 "SELECT * FROM users LEFT JOIN user_role r ON users.id = r.user_id ",
-                (ResultSetExtractor<List<User>>) rs -> {
+                rs -> {
                     Map<Integer, User> userMap = new HashMap<>();
 
                     while (rs.next()) {
@@ -180,7 +159,6 @@ public class JdbcUserRepository implements UserRepository {
                 }
         );
     }
-
 
 
 }
