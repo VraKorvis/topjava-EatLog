@@ -1,6 +1,7 @@
 package ru.javawebinar.topjava.web.json;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.MappingIterator;
 import com.fasterxml.jackson.databind.ObjectReader;
 
 import java.io.IOException;
@@ -12,8 +13,8 @@ public class JsonUtil {
 
     public static <T> List<T> readValues(String json, Class<T> clazz) {
         ObjectReader reader = getMapper().readerFor(clazz);
-        try {
-            return reader.<T>readValues(json).readAll();
+        try (MappingIterator<T> iterator = reader.<T>readValues(json)) {
+            return iterator.readAll();
         } catch (IOException e) {
             throw new IllegalArgumentException("Invalid read array from JSON:\n'" + json + "'", e);
         }
@@ -34,4 +35,5 @@ public class JsonUtil {
             throw new IllegalStateException("Invalid write to JSON:\n'" + obj + "'", e);
         }
     }
+
 }
