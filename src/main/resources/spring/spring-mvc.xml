@@ -7,7 +7,37 @@
 
     <bean class="ru.javawebinar.topjava.web.json.JacksonObjectMapper" id="objectMapper" factory-method="getMapper"/>
 
-    <mvc:annotation-driven>
+    <!--      Formatter/Converter String -> LocalDate/LocalTime   -->
+    <bean id="stringToLocalDateConverter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalDateConverter">
+        <property name="format" value="yyyy-MM-dd"/>
+    </bean>
+    <bean id="stringToLocalTimeConverter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalTimeConverter">
+        <property name="format" value="HH:mm"/>
+    </bean>
+    <bean id="stringToLocalDateFormatter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalDateFormatter"/>
+    <bean id="stringToLocalTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalTimeFormatter"/>
+
+    <bean id="customDateTimeFormatAnnotationFormatterFactory" class="ru.javawebinar.topjava.util.datetimeutil.CustomDateTimeFormatAnnotationFormatterFactory"/>
+
+    <!--            registration our custom formatter-->
+    <bean id="conversionService" class="org.springframework.format.support.FormattingConversionServiceFactoryBean">
+        <property name="converters">
+            <set>
+                <ref bean="stringToLocalDateConverter"/>
+                <ref bean="stringToLocalTimeConverter"/>
+            </set>
+        </property>
+        <property name="formatters">
+            <set>
+                <ref bean="stringToLocalDateFormatter"/>
+                <ref bean="stringToLocalTimeFormatter"/>
+                <ref bean="customDateTimeFormatAnnotationFormatterFactory"/>
+            </set>
+        </property>
+
+    </bean>
+
+    <mvc:annotation-driven conversion-service="conversionService">
         <mvc:message-converters>
             <bean class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
                 <property name="objectMapper" ref="objectMapper"/>
