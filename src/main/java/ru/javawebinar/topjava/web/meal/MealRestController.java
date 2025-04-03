@@ -29,6 +29,7 @@ public class MealRestController extends AbstractMealController {
         return super.get(id);
     }
 
+    @Override
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable int id) {
@@ -49,26 +50,6 @@ public class MealRestController extends AbstractMealController {
     public void update(@RequestBody Meal meal, @PathVariable int id) {
         super.update(meal, id);
     }
-
-//    @GetMapping("/filter")
-//    public List<MealTo> getBetween(
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime startTime,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime endTime) {
-//
-//        return super.getBetween(startDate, startTime, endDate, endTime);
-//    }
-
-//    @GetMapping("/filter")
-//    public List<MealTo> getBetween(
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime startTime,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime endTime) {
-//
-//        return super.getBetween(startDate, startTime, endDate, endTime);
-//    }
 
     @GetMapping("/filter")
     public List<MealTo> getBetween(
