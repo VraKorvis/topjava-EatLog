@@ -1,6 +1,8 @@
 package ru.javawebinar.topjava.web.meal;
 
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -30,6 +32,7 @@ import static ru.javawebinar.topjava.MealTestData.*;
 class MealRestControllerTest extends AbstractControllerTest {
 
     private static final String REST_URL = MealRestController.REST_URL + '/';
+    private static final Logger log = LoggerFactory.getLogger(MealRestControllerTest.class);
 
     @Autowired
     private MealService mealService;
@@ -90,25 +93,27 @@ class MealRestControllerTest extends AbstractControllerTest {
         LocalDate startDate = LocalDate.of(2020, 1, 30);
         LocalTime startTime = LocalTime.of(10, 0);
         LocalDate endDate = null;
-        LocalTime endTime = LocalTime.of(15, 0);
+        LocalTime endTime = LocalTime.of(12, 0);
 
         List<Meal> filteredMeals = mealService.getBetweenInclusive(startDate, endDate, SecurityUtil.authUserId());
         List<MealTo> mealsToExpected = MealsUtil.getFilteredTos(filteredMeals, SecurityUtil.authUserCaloriesPerDay(), startTime, endTime);
         DateTimeFormatter isoFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
-
-//        perform(MockMvcRequestBuilders.get(REST_URL + "filter")
-//                        .param("startDate", startDate.toString())
-//                        .param("startTime", startTime.toString())
-//                        .param("endDate", endDate == null ? "5020-01-01" : endDate.toString())
-//                        .param("endTime", endTime.toString()))
+        perform(MockMvcRequestBuilders.get(REST_URL + "filter")
+                        .param("startDate", startDate.toString())
+                        .param("startTime", startTime == null ? "00:00" : startTime.toString())
+                        .param("endDate", endDate == null ? "5020-01-01" : endDate.toString())
+                        .param("endTime", endTime.toString()))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(MEALTO_MATCHER.contentJson(mealsToExpected));
 
         perform(MockMvcRequestBuilders.get(REST_URL + "filter")
                 .param("startDate", startDate.atStartOfDay().format(isoFormatter))
-                .param("startTime", startTime.atDate(LocalDate.of(1970, 1, 1)).format(isoFormatter))
+                .param("startTime", LocalDateTime.of(LocalDate.now(), startTime).format(isoFormatter))
                 .param("endDate", (endDate == null ? "5020-01-01T00:00" : endDate.atStartOfDay().format(isoFormatter)))
-                .param("endTime", endTime.atDate(LocalDate.of(1970, 1, 1)).format(isoFormatter)))
-
+                .param("endTime", LocalDateTime.of(LocalDate.now(), endTime).format(isoFormatter)))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))

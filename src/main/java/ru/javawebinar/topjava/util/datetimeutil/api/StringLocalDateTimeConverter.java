@@ -1,11 +1,12 @@
-package ru.javawebinar.topjava.util.datetimeutil;
+package ru.javawebinar.topjava.util.datetimeutil.api;
 
 import org.springframework.core.convert.converter.Converter;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-public class StringToLocalDateConverter implements Converter<String, LocalDate> {
+public class StringLocalDateTimeConverter implements Converter<String, LocalDate>  {
+
     private DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE;
 
     @Override
@@ -20,5 +21,4 @@ public class StringToLocalDateConverter implements Converter<String, LocalDate> 
     public String getFormat() {
         return formatter.toString();
     }
-
 }

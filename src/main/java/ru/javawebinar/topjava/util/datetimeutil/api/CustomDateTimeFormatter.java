@@ -1,4 +1,4 @@
-package ru.javawebinar.topjava.util.datetimeutil;
+package ru.javawebinar.topjava.util.datetimeutil.api;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -13,6 +13,7 @@ public @interface CustomDateTimeFormatter {
     public enum Type {
         DATE,
         TIME,
-        DATETIME
+        DATETIME,
+        UNIVERSAL
     }
 }

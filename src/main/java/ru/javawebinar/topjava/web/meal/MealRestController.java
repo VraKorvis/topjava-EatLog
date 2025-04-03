@@ -1,20 +1,16 @@
 package ru.javawebinar.topjava.web.meal;
 
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.lang.Nullable;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.javawebinar.topjava.model.Meal;
 import ru.javawebinar.topjava.to.MealTo;
-import ru.javawebinar.topjava.util.datetimeutil.CustomDateTimeFormatter;
+import ru.javawebinar.topjava.util.datetimeutil.api.CustomDateTimeFormatter;
 
 import java.net.URI;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -76,10 +72,10 @@ public class MealRestController extends AbstractMealController {
 
     @GetMapping("/filter")
     public List<MealTo> getBetween(
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime startDate,
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime startTime,
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime endDate,
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime endTime) {
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.UNIVERSAL) LocalDateTime startDate,
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.UNIVERSAL) LocalDateTime startTime,
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.UNIVERSAL) LocalDateTime endDate,
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.UNIVERSAL) LocalDateTime endTime) {
 
         return super.getBetween(startDate.toLocalDate(), startTime.toLocalTime(), endDate.toLocalDate(), endTime.toLocalTime());
     }

@@ -7,36 +7,37 @@
 
     <bean class="ru.javawebinar.topjava.web.json.JacksonObjectMapper" id="objectMapper" factory-method="getMapper"/>
 
-    <!--      Formatter/Converter String -> LocalDate/LocalTime   -->
-    <bean id="stringToLocalDateConverter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalDateConverter">
-        <property name="format" value="yyyy-MM-dd"/>
-    </bean>
-    <bean id="stringToLocalTimeConverter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalTimeConverter">
-        <property name="format" value="HH:mm"/>
-    </bean>
-    <bean id="localDateToLocalDateTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.LocalDateToLocalDateTimeFormatter"/>
-    <bean id="localTimeToLocalDateTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.LocalTimeToLocalDateTimeFormatter"/>
-    <bean id="localDateTimeToLocalDateTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.LocalDateTimeToLocalDateTimeFormatter"/>
+    <bean id="localDateTimeParsingFormatter" class="ru.javawebinar.topjava.util.datetimeutil.api.LocalDateTimeStringFormatter"/>
+    <bean id="localDateParsingFormatter" class="ru.javawebinar.topjava.util.datetimeutil.api.LocalDateStringFormatter"/>
+    <bean id="localTimeParsingFormatter" class="ru.javawebinar.topjava.util.datetimeutil.api.LocalTimeStringFormatter"/>
 
-    <bean id="customDateTimeFormatAnnotationFormatterFactory" class="ru.javawebinar.topjava.util.datetimeutil.CustomDateTimeFormatAnnotationFormatterFactory"/>
+    <bean id="universalDateTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.api.UniversalDateTimeFormatter"/>
+
+    <bean id="dateTimeParsingStrategyFactory" class="ru.javawebinar.topjava.util.datetimeutil.api.DateTimeParsingStrategyFactory">
+        <property name="strategies">
+            <set>
+                <ref bean="localDateTimeParsingFormatter"/>
+                <ref bean="localDateParsingFormatter"/>
+                <ref bean="localTimeParsingFormatter"/>
+            </set>
+        </property>
+    </bean>
+
+    <bean id="customDateTimeFormatAnnotationFormatterFactory" class="ru.javawebinar.topjava.util.datetimeutil.api.CustomDateTimeFormatAnnotationFormatterFactory"/>
 
     <!--            registration our custom formatter-->
     <bean id="conversionService" class="org.springframework.format.support.FormattingConversionServiceFactoryBean">
-        <property name="converters">
-            <set>
-                <ref bean="stringToLocalDateConverter"/>
-                <ref bean="stringToLocalTimeConverter"/>
-            </set>
-        </property>
+<!--        <property name="converters">-->
+<!--            <set>-->
+<!--                <ref bean="stringToLocalDateConverter"/>-->
+<!--                <ref bean="stringToLocalTimeConverter"/>-->
+<!--            </set>-->
+<!--        </property>-->
         <property name="formatters">
             <set>
-                <ref bean="localDateToLocalDateTimeFormatter"/>
-                <ref bean="localTimeToLocalDateTimeFormatter"/>
-                <ref bean="localDateTimeToLocalDateTimeFormatter"/>
                 <ref bean="customDateTimeFormatAnnotationFormatterFactory"/>
             </set>
         </property>
-
     </bean>
 
     <mvc:annotation-driven conversion-service="conversionService">
