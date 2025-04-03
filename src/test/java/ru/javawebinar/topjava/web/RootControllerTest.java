@@ -2,12 +2,18 @@ package ru.javawebinar.topjava.web;
 
 import org.assertj.core.matcher.AssertionMatcher;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.annotation.IfProfileValue;
+import org.springframework.test.context.ActiveProfiles;
+import ru.javawebinar.topjava.ActiveDbProfileResolver;
+import ru.javawebinar.topjava.Profiles;
 import ru.javawebinar.topjava.model.User;
 import ru.javawebinar.topjava.to.MealTo;
 import ru.javawebinar.topjava.util.MealsUtil;
 
+import java.util.Arrays;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -18,6 +24,8 @@ class RootControllerTest extends AbstractControllerTest {
 
     @Test
     void getUsers() throws Exception {
+        assumeTrue(Arrays.asList(environment.getActiveProfiles()).contains("datajpa"),
+                "Test skipped because is not DATAJPA profile");
         perform(get("/users"))
                 .andDo(print())
                 .andExpect(status().isOk())
@@ -35,6 +43,8 @@ class RootControllerTest extends AbstractControllerTest {
 
     @Test
     void getMeals() throws Exception {
+        assumeTrue(Arrays.asList(environment.getActiveProfiles()).contains("datajpa"),
+                "Test skipped because is not DATAJPA profile");
         perform(get("/meals"))
                 .andDo(print())
                 .andExpect(status().isOk())
