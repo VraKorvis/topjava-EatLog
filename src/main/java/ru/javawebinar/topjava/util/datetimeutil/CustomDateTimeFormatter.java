@@ -12,6 +12,7 @@ public @interface CustomDateTimeFormatter {
 
     public enum Type {
         DATE,
-        TIME
+        TIME,
+        DATETIME
     }
 }

@@ -13,6 +13,7 @@ import ru.javawebinar.topjava.util.datetimeutil.CustomDateTimeFormatter;
 
 import java.net.URI;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -63,14 +64,24 @@ public class MealRestController extends AbstractMealController {
 //        return super.getBetween(startDate, startTime, endDate, endTime);
 //    }
 
+//    @GetMapping("/filter")
+//    public List<MealTo> getBetween(
+//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime startTime,
+//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime endTime) {
+//
+//        return super.getBetween(startDate, startTime, endDate, endTime);
+//    }
+
     @GetMapping("/filter")
     public List<MealTo> getBetween(
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATE) LocalDate startDate,
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.TIME) LocalTime startTime,
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATE) LocalDate endDate,
-            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.TIME) LocalTime endTime) {
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime startDate,
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime startTime,
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime endDate,
+            @RequestParam(required = false) @CustomDateTimeFormatter(type = CustomDateTimeFormatter.Type.DATETIME) LocalDateTime endTime) {
 
-        return super.getBetween(startDate, startTime, endDate, endTime);
+        return super.getBetween(startDate.toLocalDate(), startTime.toLocalTime(), endDate.toLocalDate(), endTime.toLocalTime());
     }
 
 }

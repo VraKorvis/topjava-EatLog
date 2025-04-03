@@ -14,8 +14,9 @@
     <bean id="stringToLocalTimeConverter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalTimeConverter">
         <property name="format" value="HH:mm"/>
     </bean>
-    <bean id="stringToLocalDateFormatter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalDateFormatter"/>
-    <bean id="stringToLocalTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.StringToLocalTimeFormatter"/>
+    <bean id="localDateToLocalDateTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.LocalDateToLocalDateTimeFormatter"/>
+    <bean id="localTimeToLocalDateTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.LocalTimeToLocalDateTimeFormatter"/>
+    <bean id="localDateTimeToLocalDateTimeFormatter" class="ru.javawebinar.topjava.util.datetimeutil.LocalDateTimeToLocalDateTimeFormatter"/>
 
     <bean id="customDateTimeFormatAnnotationFormatterFactory" class="ru.javawebinar.topjava.util.datetimeutil.CustomDateTimeFormatAnnotationFormatterFactory"/>
 
@@ -29,8 +30,9 @@
         </property>
         <property name="formatters">
             <set>
-                <ref bean="stringToLocalDateFormatter"/>
-                <ref bean="stringToLocalTimeFormatter"/>
+                <ref bean="localDateToLocalDateTimeFormatter"/>
+                <ref bean="localTimeToLocalDateTimeFormatter"/>
+                <ref bean="localDateTimeToLocalDateTimeFormatter"/>
                 <ref bean="customDateTimeFormatAnnotationFormatterFactory"/>
             </set>
         </property>

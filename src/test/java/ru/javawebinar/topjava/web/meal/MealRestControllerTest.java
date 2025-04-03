@@ -16,7 +16,9 @@ import ru.javawebinar.topjava.web.SecurityUtil;
 import ru.javawebinar.topjava.web.json.JsonUtil;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -62,8 +64,8 @@ class MealRestControllerTest extends AbstractControllerTest {
     void createWithLocation() throws Exception {
         Meal newMeal = getNew();
         ResultActions resultActions = perform(MockMvcRequestBuilders.post(REST_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(JsonUtil.writeValue(newMeal)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(JsonUtil.writeValue(newMeal)))
                 .andExpect(status().isCreated());
 
         Meal created = MEAL_MATCHER.readFromJson(resultActions);
@@ -87,18 +89,25 @@ class MealRestControllerTest extends AbstractControllerTest {
 
         LocalDate startDate = LocalDate.of(2020, 1, 30);
         LocalTime startTime = LocalTime.of(10, 0);
-//        LocalDate endDate = LocalDate.of(2020, 1, 30);
         LocalDate endDate = null;
         LocalTime endTime = LocalTime.of(15, 0);
 
         List<Meal> filteredMeals = mealService.getBetweenInclusive(startDate, endDate, SecurityUtil.authUserId());
         List<MealTo> mealsToExpected = MealsUtil.getFilteredTos(filteredMeals, SecurityUtil.authUserCaloriesPerDay(), startTime, endTime);
+        DateTimeFormatter isoFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+
+
+//        perform(MockMvcRequestBuilders.get(REST_URL + "filter")
+//                        .param("startDate", startDate.toString())
+//                        .param("startTime", startTime.toString())
+//                        .param("endDate", endDate == null ? "5020-01-01" : endDate.toString())
+//                        .param("endTime", endTime.toString()))
 
         perform(MockMvcRequestBuilders.get(REST_URL + "filter")
-                        .param("startDate", startDate.toString())
-                        .param("startTime", startTime.toString())
-                        .param("endDate", (String) null)
-                        .param("endTime", endTime.toString()))
+                .param("startDate", startDate.atStartOfDay().format(isoFormatter))
+                .param("startTime", startTime.atDate(LocalDate.of(1970, 1, 1)).format(isoFormatter))
+                .param("endDate", (endDate == null ? "5020-01-01T00:00" : endDate.atStartOfDay().format(isoFormatter)))
+                .param("endTime", endTime.atDate(LocalDate.of(1970, 1, 1)).format(isoFormatter)))
 
                 .andDo(print())
                 .andExpect(status().isOk())
