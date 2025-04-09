@@ -19,6 +19,7 @@ function makeEditable(datatableApi) {
 
 function add() {
     form.find(":input").val("");
+    $("#id").val(0);
     $("#editRow").modal();
 }
 
