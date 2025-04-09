@@ -3,6 +3,7 @@ const mealsAjaxUrl = "profile/meals/";
 // https://stackoverflow.com/a/5064235/548473
 const ctx = {
     ajaxUrl: mealsAjaxUrl,
+    updateTable: filterTable,
 };
 
 // $(document).ready(function () {
@@ -35,35 +36,21 @@ $(function () {
                     0,
                     "desc"
                 ]
-            ],
-            // "ajax": {
-            //     "url": ctx.ajaxUrl, // Убедись, что это правильный путь
-            //     "dataSrc": "" // Пустой путь, если возвращается массив объектов
-            // }
+            ]
         })
     );
     styleExcessRows();
 });
 
 function filterTable() {
-    const formData = $("#filter-form").serialize(); // собираем данные из формы
-    $.get(ctx.ajaxUrl + "filter", formData, function (data) {
-        ctx.datatableApi.clear().rows.add(data).draw(); // обновляем таблицу
-    })
-    styleExcessRows();
+    const formData = $("#filter-form").serialize();
+    $.ajax({
+            url: ctx.ajaxUrl + "filter",
+            data: formData,
+            method: "GET",
+        }
+    ).done(updateTableByData);
 }
-
-// function styleExcessRows() {
-//     $("tr[data-meal-excess]").each(function () {
-//         const isExcess = $(this).data("meal-excess");
-//         if (isExcess) {
-//             $(this).addClass("text-danger"); // красный текст
-//             // или например $(this).addClass("table-danger"); // красный фон
-//         } else {
-//             $(this).removeClass("text-danger table-danger");
-//         }
-//     });
-// }
 
 function styleExcessRows() {
     ctx.datatableApi.rows().every(function () {
@@ -78,6 +65,5 @@ function edit(meal) {
     $("#dateTime").val(meal.dateTime.substring(0, 16));
     $("#description").val(meal.description);
     $("#calories").val(meal.calories);
-
     $("#editRow").modal("show");
 }
