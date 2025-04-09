@@ -61,9 +61,15 @@ function styleExcessRows() {
 }
 
 function edit(meal) {
-    $("#id").val(meal.id); // Установка id
+    $("#id").val(meal.id);
     $("#dateTime").val(meal.dateTime.substring(0, 16));
     $("#description").val(meal.description);
     $("#calories").val(meal.calories);
     $("#editRow").modal("show");
+}
+
+function resetFilter() {
+    const form = document.getElementById("filter-form");
+    form.reset();
+    window.location.href = form.action;
 }
