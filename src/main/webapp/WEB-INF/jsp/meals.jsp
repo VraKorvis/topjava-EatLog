@@ -31,8 +31,12 @@
                 <dd><input type="time" name="endTime" value="${param.endTime}"></dd>
             </dl>
             <%--            <button type="submit"><spring:message code="meal.filter"/></button>--%>
-            <button type="button" id="filter-button" onclick="filterTable()"><spring:message
-                    code="meal.filter"/></button>
+            <button type="button" id="filter-button" onclick="filterTable()">
+                <spring:message code="meal.filter"/>
+            </button>
+            <button type="button" onclick="resetFilter()">
+                <spring:message code="common.reset"/>
+            </button>
         </form>
         <hr>
 
@@ -64,7 +68,7 @@
                     <td>${meal.description}</td>
                     <td>${meal.calories}</td>
                     <td>
-                        <a onclick="edit({id: '${meal.id}', dateTime: '${meal.dateTime}', description: '${meal.description}', calories: ${meal.calories}})"><span
+                        <a onclick="edit(${meal})"><span
                                 class="fa fa-pencil"></span></a>
                     </td>
                     <td><a class="delete"><span class="fa fa-remove"></span></a></td>
