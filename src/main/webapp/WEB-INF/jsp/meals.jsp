@@ -68,7 +68,7 @@
                     <td>${meal.description}</td>
                     <td>${meal.calories}</td>
                     <td>
-                        <a onclick="edit(${meal})"><span
+                        <a onclick="edit({id: '${meal.id}', dateTime: '${meal.dateTime}', description: '${meal.description}', calories: ${meal.calories}})"><span
                                 class="fa fa-pencil"></span></a>
                     </td>
                     <td><a class="delete"><span class="fa fa-remove"></span></a></td>
