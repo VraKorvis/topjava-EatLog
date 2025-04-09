@@ -39,11 +39,17 @@ public class DataJpaUserRepository implements UserRepository {
 
     @Override
     public List<User> getAll() {
-        return crudRepository.findAll(SORT_NAME_EMAIL);
+        List<User> all = crudRepository.findAll(SORT_NAME_EMAIL);
+        return all;
     }
 
     @Override
     public User getWithMeals(int id) {
         return crudRepository.getWithMeals(id);
+    }
+
+    @Override
+    public void setEnable(boolean enable, int id) {
+        crudRepository.setEnable(enable, id);
     }
 }

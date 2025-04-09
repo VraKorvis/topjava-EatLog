@@ -54,4 +54,9 @@ public class UserService {
     public User getWithMeals(int id) {
         return checkNotFound(repository.getWithMeals(id), id);
     }
+
+    @CacheEvict(value = "users", allEntries = true)
+    public void setEnable(boolean enable, int id) {
+        repository.setEnable(enable, id);
+    }
 }

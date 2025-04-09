@@ -48,3 +48,29 @@ $(function () {
         })
     );
 });
+
+function changeEnable(checkbox, id){
+    const isEnable = checkbox.checked;
+
+    $.ajax({
+        url: ctx.ajaxUrl + id,
+        method: 'POST',
+        data: {
+            enable: isEnable
+        }
+    }).done(function () {
+        ctx.updateTable();
+        updateEnable(checkbox);
+        successNoty("status updated");
+    });
+}
+
+function updateEnable(checkbox) {
+    const isEnable = checkbox.checked;
+    const userRow = checkbox.closest('tr');
+    if (isEnable) {
+        userRow.removeClass('table-secondary').addClass('table-primary');
+    } else {
+        userRow.removeClass('table-primary').addClass('table-secondary');
+    }
+}
