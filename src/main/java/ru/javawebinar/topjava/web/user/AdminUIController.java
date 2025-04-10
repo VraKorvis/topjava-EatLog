@@ -7,6 +7,7 @@ import ru.javawebinar.topjava.model.Role;
 import ru.javawebinar.topjava.model.User;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(value = "/admin/users", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -33,9 +34,13 @@ public class AdminUIController extends AbstractUserController {
         super.create(new User(null, name, email, password, Role.USER));
     }
 
-    @PostMapping("/{id}")
+    @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateStatus(@RequestParam boolean enable, @PathVariable int id){
+    public void updateStatus(@RequestBody Map<String, Object> patchFields, @PathVariable int id){
+        Boolean enable = (Boolean) patchFields.get("enable");
+        if (enable == null) {
+            throw new IllegalArgumentException("Enable field must not be null");
+        }
         service.setEnable(enable, id);
     }
 }

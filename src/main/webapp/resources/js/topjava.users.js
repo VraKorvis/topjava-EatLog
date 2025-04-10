@@ -54,10 +54,11 @@ function changeEnable(checkbox, id){
 
     $.ajax({
         url: ctx.ajaxUrl + id,
-        method: 'POST',
-        data: {
+        method: 'PATCH',
+        contentType: 'application/json',
+        data: JSON.stringify({
             enable: isEnable
-        }
+        }),
     }).done(function () {
         ctx.updateTable();
         updateEnable(checkbox);
