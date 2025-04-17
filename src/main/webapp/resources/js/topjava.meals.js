@@ -18,6 +18,28 @@ function clearFilter() {
 }
 
 $(function () {
+    $('#startDate').datetimepicker({
+        format: 'YYYY-MM-DD',
+        useCurrent: false
+    });
+
+    $('#endDate').datetimepicker({
+        format: 'YYYY-MM-DD',
+        useCurrent: false
+    });
+
+    $('#startTime').timepicker({
+        hours: true,
+        minutes: true,
+        ampm: true
+    });
+
+    $('#endTime').timepicker({
+        hours: true,
+        minutes: true,
+        ampm: true
+    });
+
     makeEditable(
         $("#datatable").DataTable({
             "ajax": {
@@ -31,7 +53,7 @@ $(function () {
                     "data": "dateTime",
                     "render": function (data, type, row) {
                         if (type === "display") {
-                            return data.substring(0, 10);
+                            return data.replace("T", " ").substring(0, 16);
                         }
                         return data;
                     }

@@ -19,19 +19,19 @@
                     <div class="row">
                         <div class="col-3">
                             <label for="startDate"><spring:message code="meal.startDate"/></label>
-                            <input class="form-control" type="date" name="startDate" id="startDate">
+                            <input class="form-control datetimepicker-input" type="text" name="startDate" id="startDate" data-toggle="datetimepicker" data-target="#startDate">
                         </div>
                         <div class="col-3">
                             <label for="endDate"><spring:message code="meal.endDate"/></label>
-                            <input class="form-control" type="date" name="endDate" id="endDate">
+                            <input class="form-control datetimepicker-input" type="text" name="endDate" id="endDate" data-toggle="datetimepicker" data-target="#endDate">
                         </div>
                         <div class="offset-2 col-2">
                             <label for="startTime"><spring:message code="meal.startTime"/></label>
-                            <input class="form-control" type="time" name="startTime" id="startTime">
+                            <input class="form-control datetimepicker-input" type="text" name="startTime" id="startTime" data-toggle="datetimepicker" data-target="#startTime">
                         </div>
                         <div class="col-2">
                             <label for="endTime"><spring:message code="meal.endTime"/></label>
-                            <input class="form-control" type="time" name="endTime" id="endTime">
+                            <input class="form-control datetimepicker-input" type="text" name="endTime" id="endTime" data-toggle="datetimepicker" data-target="#endTime">
                         </div>
                     </div>
                 </form>
