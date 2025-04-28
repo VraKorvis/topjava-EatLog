@@ -43,7 +43,7 @@ public class MealRestController extends AbstractMealController {
 
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void update(@Valid @RequestBody Meal meal, @PathVariable int id, BindingResult result) {
+    public void update(@RequestBody @Valid Meal meal, BindingResult result, @PathVariable int id) {
         if (result.hasErrors()){
             throw new ValidationException(result);
         }
