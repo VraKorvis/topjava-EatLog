@@ -42,7 +42,7 @@
         <context:property-placeholder location="file:///#{systemEnvironment[TOPJAVA_ROOT]}/config/db.properties" system-properties-mode="OVERRIDE"/>
     </beans>
 
-    <beans profile="postgres,vds">
+    <beans profile="postgres">
 
         <!--
             For postgres driver logging
