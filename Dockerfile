@@ -11,11 +11,9 @@ COPY src ./src
 # Build war
 RUN mvn clean package -DskipTests -Phsqldb
 
-ENV TOPJAVA_ROOT=/opt/topjava
-
 # --- Stage 2: Runtime with Tomcat ---
 FROM tomcat:9.0-jdk21
 WORKDIR /app
-COPY --from=builder /app/target/*.war /usr/local/tomcat/webapps/topjava.war
-COPY config /config
+COPY --from=builder /app/target/topjava.war /usr/local/tomcat/webapps/topjava.war
+COPY config /opt/topjava/config
 EXPOSE 8080
