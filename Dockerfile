@@ -15,6 +15,6 @@ RUN mvn clean package -DskipTests -Phsqldb
 FROM tomcat:9.0-jdk21
 WORKDIR /app
 ENV CATALINA_OPTS="-Xmx300m -Xms128m -XX:MaxMetaspaceSize=100m"
-COPY --from=builder /app/target/topjava.war /usr/local/tomcat/webapps/topjava.war
+COPY --from=builder /app/target/topjava.war /usr/local/tomcat/webapps/ROOT.war
 COPY config /opt/topjava/config
 EXPOSE 8080
